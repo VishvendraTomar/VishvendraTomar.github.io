@@ -4,6 +4,7 @@ import Figure from '../components/Figure.astro';
 import ShiftSimulator from '../components/ShiftSimulator.astro';
 import QueueSimulator from '../components/QueueSimulator.astro';
 import AgentSimulator from '../components/AgentSimulator.astro';
+import ClockInSimulator from '../components/ClockInSimulator.astro';
 import BeforeAfter from '../components/BeforeAfter.astro';
 import { ui } from '../i18n/ui';
 import { pages, CALL_HREF } from '../i18n/pages';
@@ -13,7 +14,7 @@ const t = ui[lang].casePage;
 const { frontmatter: f, Content } = entry;
 const headings = entry.getHeadings().filter((h: any) => h.depth === 2);
 const p = pages[lang];
-const hasDemo = f.slug === 'workforce-infrastructure' || f.slug === 'antagents';
+const hasDemo = f.slug === 'workforce-infrastructure' || f.slug === 'antagents' || f.slug === 'verified-clock-in';
 const updated = f.updated ? new Intl.DateTimeFormat(languages[lang].htmlLang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(f.updated)) : '';
 ---
 <Layout lang={lang} title={f.title} description={f.summary} image={'/og/' + lang + '/' + f.slug + '.png'} article><article class="entry case-study">
@@ -27,6 +28,7 @@ const updated = f.updated ? new Intl.DateTimeFormat(languages[lang].htmlLang, { 
 {hasDemo && <span id="demo" class="demo-anchor"></span>}
 {f.slug === 'workforce-infrastructure' && <><QueueSimulator lang={lang}/><ShiftSimulator lang={lang}/></>}
 {f.slug === 'antagents' && <AgentSimulator lang={lang}/>}
+{f.slug === 'verified-clock-in' && <ClockInSimulator/>}
 <Figure id={f.figure} lang={lang} featured/>
 <nav aria-label={t.onPage}>{headings.map((h: any)=><a href={'#'+h.slug}>{h.text}</a>)}</nav>
 <Content/>

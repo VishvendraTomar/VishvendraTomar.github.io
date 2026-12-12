@@ -28,7 +28,7 @@ highlights:
 ---
 ## Meine Rolle
 
-Einer von zwei Entwicklern auf der Plattform. Der Gründer bestimmte die Produktrichtung. Ich habe den Großteil des Backends gebaut und an der Flutter-App mitgearbeitet.
+Ich habe direkt mit dem Gründer zusammengearbeitet, der die Produktrichtung bestimmte. Ich habe den Großteil des Backends gebaut und an der Flutter-App mitgearbeitet.
 
 Rund anderthalb Jahre war ich bei GeekyAnts auf diesem Projekt – remote aus Bengaluru und für die finale Auslieferung etwa 20 Tage in Belgien. Mein Teil umfasste die Dimona-Anmeldung, die Anwesenheitsprüfung und die Regeln, die aus Stunden Löhne, Rechnungen und Meldungen machen.
 

@@ -30,6 +30,7 @@ const en = {
   figures: {
     registration: ['Shift registration', 'A shift change creates a registration job. A submitter takes it from the queue and calls Dimona. Failed attempts can retry. Exhausted jobs go to a dead-letter queue.'],
     attendance: ['From clock-in to invoice', 'Secure NFC, venue Wi-Fi and location inform the attendance check. Recorded hours flow into wages, invoices and filings.'],
+    clockin: ['Three checks, three outcomes', 'A tap signature, the Wi-Fi access point and the request network feed one clock-in check. It ends verified, sent to the manager, or rejected.'],
     wages: ['Wages and compliance', 'Shift data and applicable rules enter the wage and compliance engine. It produces checked pay and compliance results.'],
     agents: ['Domain checks for AI tools', 'An agent calls an MCP tool. Domain-level checks govern the requested operation before it reaches core services.'],
     automation: ['An analyst-defined workflow', 'A business analyst defines a process. The orchestrator coordinates agents running on AWS. Agents use MCP tools and pass their results to the next step.'],
@@ -69,6 +70,7 @@ const de: UI = {
   figures: {
     registration: ['Schichtanmeldung', 'Eine Schichtänderung erzeugt einen Meldeauftrag. Ein Submitter holt ihn aus der Warteschlange und ruft Dimona auf. Fehlgeschlagene Versuche werden wiederholt, erschöpfte Aufträge landen in einer Dead-Letter-Queue.'],
     attendance: ['Vom Einstempeln zur Rechnung', 'Sicheres NFC, WLAN des Einsatzorts und Standort fließen in die Anwesenheitsprüfung ein. Erfasste Stunden gehen in Löhne, Rechnungen und Meldungen.'],
+    clockin: ['Three checks, three outcomes', 'A tap signature, the Wi-Fi access point and the request network feed one clock-in check. It ends verified, sent to the manager, or rejected.'],
     wages: ['Löhne und Compliance', 'Schichtdaten und geltende Regeln gehen in die Lohn- und Compliance-Engine. Heraus kommen geprüfte Löhne und Compliance-Ergebnisse.'],
     agents: ['Fachliche Prüfungen für KI-Werkzeuge', 'Ein Agent ruft ein MCP-Tool auf. Fachliche Prüfungen regeln die angefragte Operation, bevor sie die Kerndienste erreicht.'],
     automation: ['Ein von Analysten definierter Workflow', 'Ein Business Analyst definiert einen Prozess. Der Orchestrator koordiniert Agenten auf AWS. Die Agenten nutzen MCP-Tools und geben ihre Ergebnisse an den nächsten Schritt weiter.'],
@@ -107,6 +109,7 @@ const fr: UI = {
   figures: {
     registration: ['Déclaration des prestations', 'Une modification de prestation crée une tâche de déclaration. Un émetteur la prend dans la file et appelle Dimona. Les échecs peuvent être réessayés ; les tâches épuisées partent dans une dead-letter queue.'],
     attendance: ['Du pointage à la facture', 'NFC sécurisé, Wi-Fi du site et localisation alimentent le contrôle de présence. Les heures enregistrées servent aux salaires, aux factures et aux déclarations.'],
+    clockin: ['Three checks, three outcomes', 'A tap signature, the Wi-Fi access point and the request network feed one clock-in check. It ends verified, sent to the manager, or rejected.'],
     wages: ['Salaires et conformité', 'Les données de prestation et les règles applicables entrent dans le moteur de paie et de conformité, qui produit des salaires vérifiés et des résultats de conformité.'],
     agents: ['Contrôles métier pour les outils IA', 'Un agent appelle un outil MCP. Des contrôles métier encadrent l’opération demandée avant qu’elle n’atteigne les services centraux.'],
     automation: ['Un workflow défini par un analyste', 'Un business analyst définit un processus. L’orchestrateur coordonne des agents sur AWS. Les agents utilisent des outils MCP et transmettent leur résultat à l’étape suivante.'],
@@ -145,6 +148,7 @@ const nl: UI = {
   figures: {
     registration: ['Dimona-aangifte', 'Een gewijzigde shift maakt een aangiftetaak aan. Een verzender haalt die uit de wachtrij en roept Dimona aan. Mislukte pogingen worden herhaald; uitgeputte taken gaan naar een dead-letter queue.'],
     attendance: ['Van inklokken tot factuur', 'Beveiligde NFC, wifi van de locatie en positie voeden de aanwezigheidscontrole. Geregistreerde uren gaan naar lonen, facturen en aangiftes.'],
+    clockin: ['Three checks, three outcomes', 'A tap signature, the Wi-Fi access point and the request network feed one clock-in check. It ends verified, sent to the manager, or rejected.'],
     wages: ['Lonen en compliance', 'Shiftgegevens en geldende regels gaan de loon- en compliance-engine in. Die levert gecontroleerde lonen en compliance-resultaten.'],
     agents: ['Domeincontroles voor AI-tools', 'Een agent roept een MCP-tool aan. Controles op domeinniveau bewaken de gevraagde handeling voordat die de kerndiensten bereikt.'],
     automation: ['Een workflow van een analist', 'Een business analyst definieert een proces. De orchestrator coördineert agents op AWS. Agents gebruiken MCP-tools en geven hun resultaat door aan de volgende stap.'],
@@ -183,6 +187,7 @@ const it: UI = {
   figures: {
     registration: ['Registrazione dei turni', 'Una modifica al turno crea un’attività di registrazione. Un submitter la prende dalla coda e chiama Dimona. I tentativi falliti vengono ripetuti; le attività esaurite finiscono in una dead-letter queue.'],
     attendance: ['Dalla timbratura alla fattura', 'NFC sicuro, Wi-Fi della sede e posizione alimentano il controllo delle presenze. Le ore registrate confluiscono in buste paga, fatture e comunicazioni.'],
+    clockin: ['Three checks, three outcomes', 'A tap signature, the Wi-Fi access point and the request network feed one clock-in check. It ends verified, sent to the manager, or rejected.'],
     wages: ['Buste paga e conformità', 'I dati dei turni e le regole applicabili entrano nel motore di paghe e conformità, che produce retribuzioni verificate e risultati di conformità.'],
     agents: ['Controlli di dominio per gli strumenti IA', 'Un agente chiama uno strumento MCP. I controlli a livello di dominio regolano l’operazione richiesta prima che raggiunga i servizi centrali.'],
     automation: ['Un workflow definito da un analista', 'Un business analyst definisce un processo. L’orchestratore coordina agenti su AWS. Gli agenti usano strumenti MCP e passano il risultato al passo successivo.'],

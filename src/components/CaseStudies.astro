@@ -5,6 +5,7 @@ import { ui } from '../i18n/ui';
 import { localize, type Lang } from '../i18n/config';
 import QueueSimulator from './QueueSimulator.astro';
 import AgentSimulator from './AgentSimulator.astro';
+import ClockInSimulator from './ClockInSimulator.astro';
 const { lang = 'en' } = Astro.props as { lang?: Lang };
 const studies = casesFor(lang).map(({ frontmatter: f }) => f);
 const t = home[lang].cases;
@@ -33,6 +34,7 @@ const ba = ui[lang].ba;
         </ol>
         {f.slug === 'workforce-infrastructure' && <div class="cs-sim"><QueueSimulator lang={lang}/></div>}
         {f.slug === 'antagents' && <div class="cs-sim"><AgentSimulator lang={lang}/></div>}
+        {f.slug === 'verified-clock-in' && <div class="cs-sim"><ClockInSimulator/></div>}
       </div>
     ))}
 </div>

@@ -28,7 +28,7 @@ highlights:
 ---
 ## Mon rôle
 
-L’un des deux ingénieurs de la plateforme. Le fondateur pilotait le produit. J’ai construit l’essentiel du backend et travaillé sur l’application Flutter.
+J’ai travaillé directement avec le fondateur, qui pilotait le produit. J’ai construit l’essentiel du backend et travaillé sur l’application Flutter.
 
 J’ai passé environ un an et demi sur ce projet chez GeekyAnts, à distance depuis Bangalore, avec une vingtaine de jours en Belgique pour la livraison finale. Ma part couvrait la déclaration Dimona, la vérification des présences et les règles qui transforment des heures en salaires, factures et déclarations.
 

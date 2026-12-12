@@ -1,0 +1,185 @@
+---
+// Clock-in simulator for the verified clock-in case study. Strings are English for now;
+// other languages fall back to it until translations are added.
+---
+<section class="clock-sim" aria-labelledby="clock-sim-title">
+  <div class="cl-head">
+    <h2 id="clock-sim-title">Try to fake a clock-in</h2>
+    <p>Pick an attempt and watch the three checks run. Every attempt ends verified, waiting for the manager, or rejected. Entries that need review wait in the manager's view below until you approve or decline them.</p>
+    <p class="cl-note">A simplified example with one venue and one tag.</p>
+  </div>
+  <div class="cl-controls">
+    <button type="button" data-s="genuine" class="cl-primary">Genuine tap</button>
+    <button type="button" data-s="copied">Copied tag</button>
+    <button type="button" data-s="reused">Reused tap</button>
+    <button type="button" data-s="wifiOff">Wi-Fi turned off</button>
+    <button type="button" data-s="router">New router</button>
+    <button type="button" data-s="forwarded">Tap sent to a friend</button>
+    <span class="cl-spacer"></span>
+    <button type="button" data-reset class="cl-quiet">Reset</button>
+  </div>
+  <div class="cl-board">
+    <div class="cl-col" data-check="tag"><h3>Tag signature</h3><b>Waiting</b><p>Tap the tag to start.</p></div>
+    <div class="cl-col" data-check="wifi"><h3>Wi-Fi access point</h3><b>Waiting</b><p></p></div>
+    <div class="cl-col" data-check="net"><h3>Request network</h3><b>Waiting</b><p></p></div>
+    <div class="cl-col cl-outcome" data-check="out"><h3>Outcome</h3><b>Waiting</b><p></p></div>
+  </div>
+  <p class="cl-summary" data-summary aria-live="polite"></p>
+  <div class="cl-manager">
+    <h3>Manager's view</h3>
+    <table>
+      <thead><tr><th>Time</th><th>Worker</th><th>How it was checked</th><th>Status</th></tr></thead>
+      <tbody data-rows><tr class="cl-empty"><td colspan="4">No clock-ins yet.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.clock-sim');
+  if (root) {
+    type Res = 'pass' | 'fail' | 'skip';
+    type Entry = { time: string; worker: string; tag: Res; wifi: Res; net: Res; status: 'verified' | 'review' | 'rejected'; note: string; router?: boolean };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+    let counter = 41, minute = 54, busy = false, knownAps = ['Kitchen-AP'];
+    let entries: Entry[] = [];
+    const clock = () => { minute++; const h = 5 + Math.floor(minute / 60); return String(h).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0'); };
+    const col = (k: string) => root.querySelector<HTMLElement>(`[data-check="${k}"]`)!;
+    const set = (k: string, state: string, title: string, text: string) => { const c = col(k); c.dataset.state = state; c.querySelector('b')!.textContent = title; c.querySelector('p')!.textContent = text; };
+    const badge = (label: string, r: Res) => `<span class="cl-badge" data-r="${r}">${r === 'pass' ? '✓' : r === 'fail' ? '✗' : '–'} ${label}</span>`;
+    const statusText = { verified: 'Verified', review: 'Needs review', rejected: 'Rejected' };
+
+    function render() {
+      const rows = root!.querySelector('[data-rows]')!;
+      rows.innerHTML = entries.length ? entries.slice().reverse().map((e, i) => {
+        const idx = entries.length - 1 - i;
+        const actions = e.status === 'review' ? `<span class="cl-actions"><button type="button" data-approve="${idx}">Approve</button><button type="button" data-decline="${idx}">Decline</button></span>` : '';
+        return `<tr data-status="${e.status}"><td>${e.time}</td><td>${e.worker}</td><td>${badge('Tag', e.tag)} ${badge('Wi-Fi', e.wifi)} ${badge('Network', e.net)}<small>${e.note}</small></td><td><span class="cl-status">${statusText[e.status]}</span>${actions}</td></tr>`;
+      }).join('') : '<tr class="cl-empty"><td colspan="4">No clock-ins yet.</td></tr>';
+      const v = entries.filter(e => e.status === 'verified').length, r = entries.filter(e => e.status === 'review').length, x = entries.filter(e => e.status === 'rejected').length;
+      root!.querySelector('[data-summary]')!.textContent = `Hours sent to payroll: ${v} ${v === 1 ? 'entry' : 'entries'} · waiting for the manager: ${r} · rejected, no hours: ${x}`;
+    }
+
+    async function run(s: string) {
+      if (busy) return; busy = true;
+      root!.querySelectorAll<HTMLButtonElement>('[data-s]').forEach(b => b.disabled = true);
+      ['tag', 'wifi', 'net', 'out'].forEach(k => set(k, 'pending', 'Checking…', ''));
+      const time = clock();
+      let e: Entry;
+      if (s === 'genuine') {
+        const c = ++counter;
+        set('tag', 'pass', 'Valid', `Signature checks out. Counter ${c - 1} → ${c}, higher than the last one.`); await wait(500);
+        set('wifi', 'pass', 'Matches', 'Connected to Kitchen-AP, a registered access point.'); await wait(500);
+        set('net', 'pass', 'Matches', "The request arrives from the venue's connection."); await wait(500);
+        e = { time, worker: 'Sara', tag: 'pass', wifi: 'pass', net: 'pass', status: 'verified', note: 'All three checks passed.' };
+      } else if (s === 'copied') {
+        set('tag', 'fail', 'Invalid', 'The copied tag shows the right ID, but it has no key, so it cannot sign.'); await wait(500);
+        set('wifi', 'skip', 'Not needed', 'A bad signature ends the check here.'); set('net', 'skip', 'Not needed', '');
+        e = { time, worker: 'Tom', tag: 'fail', wifi: 'skip', net: 'skip', status: 'rejected', note: 'Signature invalid: copied tag.' };
+      } else if (s === 'reused') {
+        set('tag', 'fail', 'Already used', `Signature is real, but counter ${counter} was already accepted. This is an old tap sent again.`); await wait(500);
+        set('wifi', 'skip', 'Not needed', 'A used counter ends the check here.'); set('net', 'skip', 'Not needed', '');
+        e = { time, worker: 'Tom', tag: 'fail', wifi: 'skip', net: 'skip', status: 'rejected', note: `Counter ${counter} already used: replayed tap.` };
+      } else if (s === 'wifiOff') {
+        const c = ++counter;
+        set('tag', 'pass', 'Valid', `Signature checks out. Counter ${c - 1} → ${c}.`); await wait(500);
+        set('wifi', 'fail', 'No Wi-Fi', 'The phone is on mobile data, so there is no access point to compare.'); await wait(500);
+        set('net', 'fail', "Doesn't match", 'The request arrives from a mobile network.'); await wait(500);
+        e = { time, worker: 'Lina', tag: 'pass', wifi: 'fail', net: 'fail', status: 'review', note: 'Real tap, but the phone was on mobile data.' };
+      } else if (s === 'router') {
+        const c = ++counter;
+        const known = knownAps.includes('Kitchen-AP-2');
+        set('tag', 'pass', 'Valid', `Signature checks out. Counter ${c - 1} → ${c}.`); await wait(500);
+        set('wifi', known ? 'pass' : 'fail', known ? 'Matches' : 'Unknown', known ? 'Connected to Kitchen-AP-2, approved earlier by the manager.' : 'Connected to Kitchen-AP-2, which is not registered for this venue.'); await wait(500);
+        set('net', 'pass', 'Matches', "The request arrives from the venue's connection."); await wait(500);
+        e = known ? { time, worker: 'Ahmed', tag: 'pass', wifi: 'pass', net: 'pass', status: 'verified', note: 'All three checks passed.' }
+                  : { time, worker: 'Ahmed', tag: 'pass', wifi: 'fail', net: 'pass', status: 'review', note: 'Venue connection, but an unknown access point. Looks like a new router.', router: true };
+      } else {
+        const c = ++counter;
+        set('tag', 'pass', 'Valid', `A fresh tap: counter ${c - 1} → ${c}. The tap data was passed on before anyone used it.`); await wait(500);
+        set('wifi', 'fail', "Doesn't match", 'Connected to a home access point.'); await wait(500);
+        set('net', 'fail', "Doesn't match", 'The request arrives from a home connection.'); await wait(500);
+        e = { time, worker: 'Jonas', tag: 'pass', wifi: 'fail', net: 'fail', status: 'review', note: 'Real tap, but sent from a home network.' };
+      }
+      const outcome = { verified: ['pass', 'Verified', 'The hours count and go to payroll.'], review: ['review', 'Needs review', 'No hours yet. The manager sees why and decides.'], rejected: ['fail', 'Rejected', 'No hours are recorded.'] }[e.status];
+      set('out', outcome[0], outcome[1], outcome[2]);
+      entries.push(e); render();
+      busy = false;
+      root!.querySelectorAll<HTMLButtonElement>('[data-s]').forEach(b => b.disabled = false);
+    }
+
+    root.addEventListener('click', ev => {
+      const b = (ev.target as HTMLElement).closest('button');
+      if (!b) return;
+      if (b.dataset.s) run(b.dataset.s);
+      if (b.dataset.approve) { const e = entries[+b.dataset.approve]; e.status = 'verified'; e.note += e.router ? ' Approved: Kitchen-AP-2 added for this venue.' : ' Approved by the manager.'; if (e.router) knownAps.push('Kitchen-AP-2'); render(); }
+      if (b.dataset.decline) { const e = entries[+b.dataset.decline]; e.status = 'rejected'; e.note += ' Declined by the manager.'; render(); }
+      if (b.hasAttribute('data-reset')) { if (busy) return; counter = 41; minute = 54; knownAps = ['Kitchen-AP']; entries = []; ['tag', 'wifi', 'net', 'out'].forEach(k => { const c = col(k); delete c.dataset.state; c.querySelector('b')!.textContent = 'Waiting'; c.querySelector('p')!.textContent = k === 'tag' ? 'Tap the tag to start.' : ''; }); render(); }
+    });
+    render();
+  }
+</script>
+<style is:global>
+.clock-sim { padding: clamp(1rem, 4vw, 3rem); background: #1e1e1c; color: #f1e9da; border: 1px solid #57554e; font-family: 'DM Sans', system-ui, sans-serif; }
+.entry > section.clock-sim { max-width: none; margin: 0 0 clamp(2rem, 5vw, 4rem); border: 0; }
+.cl-head h2 { margin: 0; font: italic 400 clamp(1.9rem, 3.3vw, 3.1rem)/1.08 Georgia, 'Times New Roman', serif; letter-spacing: -.045em; }
+.cl-head p { margin: .65rem 0 0; color: #d8cbb3; max-width: 66ch; line-height: 1.6; }
+.cl-head .cl-note { font-size: .85rem; color: #8e8a80; margin-bottom: 1.3rem; }
+.cl-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1.4rem; }
+.cl-controls button, .cl-actions button { font: 600 .88rem/1 'DM Sans', system-ui, sans-serif; padding: .7rem .9rem; color: #f1e9da; background: transparent; border: 1px solid #a9a08f; cursor: pointer; }
+.cl-controls button:hover, .cl-actions button:hover { border-color: #f1e9da; }
+.cl-controls button:disabled { opacity: .45; cursor: default; }
+.cl-controls .cl-primary { background: #2459e0; border-color: #2459e0; color: #fff; }
+.cl-controls .cl-quiet { border-color: #57554e; color: #b4aa98; }
+.cl-spacer { flex: 1; }
+.cl-board { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #57554e; }
+.cl-col { position: relative; padding: 1rem; min-height: 10rem; min-width: 0; transition: background .25s; }
+.cl-col + .cl-col { border-left: 1px solid #57554e; }
+.cl-col + .cl-col::before { content: '→'; position: absolute; left: -.55rem; top: 2.4rem; width: 1.1rem; text-align: center; background: #1e1e1c; color: #2f6bff; font-size: .9rem; }
+.cl-col h3, .cl-manager h3 { margin: 0 0 .8rem; font: 500 .72rem/1 'DM Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #b4aa98; }
+.cl-col b { display: block; font: 500 1.35rem/1.2 'Space Grotesk', 'DM Sans', sans-serif; color: #8e8a80; }
+.cl-col p { margin: .5rem 0 0; font-size: .88rem; line-height: 1.5; color: #d8cbb3; }
+.cl-col[data-state=pending] b { color: #afc6ff; }
+.cl-col[data-state=pass] b { color: #8fd6a8; }
+.cl-col[data-state=fail] b { color: #f09a88; }
+.cl-col[data-state=review] b { color: #f2c66d; }
+.cl-col[data-state=skip] b { color: #6f6b62; }
+.cl-col[data-state=pass] { background: #8fd6a812; }
+.cl-col[data-state=fail] { background: #e0735f14; }
+.cl-col[data-state=review] { background: #f2c66d12; }
+.cl-summary { margin: 1rem 0; padding: .7rem 1rem; border-left: 3px solid #8fd6a8; background: #292925; font: .82rem/1.5 'DM Mono', ui-monospace, monospace; color: #d8cbb3; }
+.cl-manager { border: 1px solid #57554e; padding: 1rem; background: #151513; overflow-x: auto; }
+.cl-manager table { width: 100%; max-width: none; border-collapse: collapse; font-size: .88rem; }
+.cl-manager th { text-align: left; font: 500 .7rem 'DM Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #8e8a80; padding: .4rem .5rem; border-bottom: 1px solid #45433d; }
+.cl-manager td { padding: .6rem .5rem; border-bottom: 1px solid #2c2b27; vertical-align: top; color: #d8cbb3; }
+.cl-manager td small { display: block; margin-top: .35rem; color: #8e8a80; font-size: .8rem; }
+.cl-empty td { color: #6f6b62; font-style: italic; }
+.cl-badge { display: inline-block; margin: 0 .25rem .25rem 0; padding: .15rem .4rem; border: 1px solid #57554e; font: .72rem 'DM Mono', ui-monospace, monospace; }
+.cl-badge[data-r=pass] { border-color: #8fd6a8; color: #8fd6a8; }
+.cl-badge[data-r=fail] { border-color: #f09a88; color: #f09a88; }
+.cl-badge[data-r=skip] { color: #6f6b62; }
+.cl-status { font-weight: 650; }
+tr[data-status=verified] .cl-status { color: #8fd6a8; }
+tr[data-status=review] .cl-status { color: #f2c66d; }
+tr[data-status=rejected] .cl-status { color: #f09a88; }
+.cl-actions { display: flex; gap: .4rem; margin-top: .45rem; }
+.cl-actions button { padding: .45rem .6rem; font-size: .8rem; }
+@media (max-width: 860px) {
+  .cl-board { grid-template-columns: 1fr 1fr; }
+  .cl-col:nth-child(3) { border-left: 0; }
+  .cl-col:nth-child(n+3) { border-top: 1px solid #57554e; }
+  .cl-col:nth-child(3)::before { display: none; }
+}
+@media (max-width: 520px) {
+  .cl-board { grid-template-columns: 1fr; }
+  .cl-controls button { min-height: 44px; flex: 1 1 calc(50% - .6rem); }
+  .cl-col { min-height: 0; }
+  .cl-col + .cl-col { border-left: 0; border-top: 1px solid #57554e; }
+  .cl-col + .cl-col::before { content: '↓'; left: 50%; top: -.65rem; transform: translateX(-50%); }
+  .cl-spacer { display: none; }
+  .cl-col:nth-child(3)::before { display: block; }
+  .cl-manager thead { display: none; }
+  .cl-manager tr { display: block; padding: .6rem 0; border-bottom: 1px solid #2c2b27; }
+  .cl-manager td { display: inline-block; border: 0; padding: .15rem .5rem .15rem 0; }
+  .cl-manager td:nth-child(n+3) { display: block; }
+}
+</style>

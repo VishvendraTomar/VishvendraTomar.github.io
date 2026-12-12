@@ -28,7 +28,7 @@ highlights:
 ---
 ## Mijn rol
 
-Een van de twee engineers op het platform. De oprichter bepaalde de productrichting. Ik bouwde het grootste deel van de backend en werkte mee aan de Flutter-app.
+Ik werkte rechtstreeks samen met de oprichter, die de productrichting bepaalde. Ik bouwde het grootste deel van de backend en werkte mee aan de Flutter-app.
 
 Ik werkte ongeveer anderhalf jaar aan dit project bij GeekyAnts, op afstand vanuit Bengaluru, en was zo’n 20 dagen in België voor de oplevering. Mijn deel omvatte de Dimona-aangifte, de aanwezigheidscontrole en de regels die van uren lonen, facturen en aangiftes maken.
 
