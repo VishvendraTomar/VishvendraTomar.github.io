@@ -28,7 +28,7 @@ highlights:
 ---
 ## My role
 
-One of the two engineers on the platform. The founder led product direction. I built most of the backend and worked on the Flutter app.
+Worked directly with the founder, who led product direction. I built most of the backend and worked on the Flutter app.
 
 I spent about a year and a half on the project at GeekyAnts. I worked remotely from Bengaluru and spent about 20 days in Belgium for final delivery. My part included Dimona registration, attendance verification and the rules that turned hours into wages, invoices and filings.
 
