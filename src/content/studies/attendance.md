@@ -2,7 +2,7 @@
 slug: verified-clock-in
 title: A clock-in you can't fake from home
 summary: "Picture 06:00 at a restaurant. Eight people are on the schedule and seven are in the kitchen. The eighth clocked in from the bus, using a photo of the QR code a colleague sent him. Payroll will pay him for the hour anyway."
-figure: clockin
+figure: clockcheck
 order: 1.5
 stack: [NTAG 424 DNA, AES-CMAC, Python, FastAPI, PostgreSQL]
 updated: 2026-12-13

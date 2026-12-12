@@ -26,7 +26,7 @@ export const figures = {
   registration: ['Shift registration', 'A shift change creates a registration job. A submitter takes it from the queue and calls Dimona. Failed attempts can retry. Exhausted jobs go to a dead-letter queue.', 'workforce-infrastructure'],
   attendance: ['From clock-in to invoice', 'Secure NFC, venue Wi-Fi and location inform the attendance check. Recorded hours flow into wages, invoices and filings.', 'workforce-infrastructure'],
   wages: ['Wages and compliance', 'Shift data and applicable rules enter the wage and compliance engine. It produces checked pay and compliance results.', 'workforce-infrastructure'],
-  clockin: ['Three checks, three outcomes', 'A tap signature, the Wi-Fi access point and the request network feed one clock-in check. It ends verified, sent to the manager, or rejected.', 'verified-clock-in'],
+  clockcheck: ['Three checks, three outcomes', 'A tap signature, the Wi-Fi access point and the request network feed one clock-in check. It ends verified, sent to the manager, or rejected.', 'verified-clock-in'],
   agents: ['Domain checks for AI tools', 'An agent calls an MCP tool. Domain-level checks govern the requested operation before it reaches core services.', 'workforce-infrastructure'],
   automation: ['An analyst-defined workflow', 'A business analyst defines a process. The orchestrator coordinates agents running on AWS. Agents use MCP tools and pass their results to the next step.', 'antagents'],
   proposal: ['From brief to sales proposal', 'In this concept a client brief goes through requirements analysis, solution design and estimation to inform a sales proposal.', 'dealroom-ai']
